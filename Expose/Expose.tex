@@ -1,0 +1,121 @@
+\documentclass{article}
+\usepackage[backend=biber]{biblatex}
+\addbibresource{bibliography.bib}
+
+\usepackage{csquotes}
+\usepackage{hyperref}
+
+\title{Exposé: Iterative vs.\ rekursive Lösungen in C}
+\author{Oskar Elvis Ruppe}
+\date{Dezember 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Thema}
+
+Wiederholungen sind ein zentrales Element der Programmierung. In C lassen sie sich sowohl iterativ
+(\texttt{for}- bzw.\ \texttt{while}-Schleifen) als auch rekursiv (eine Funktion ruft sich selbst auf) umsetzen
+\cite{wiki_rekursion}.
+Rekursion erlaubt es, viele Algorithmen mit wenigen Zeilen Code auszudrücken, kostet aber Speicher und Laufzeit:
+Jeder Aufruf legt einen neuen Datenblock auf dem Stack an, der erst beim Erreichen des Base Case wieder abgebaut wird.
+Iteration verändert dagegen Variablen schrittweise, ohne den Stack wachsen zu lassen.\cite{rekursion_and_stack}
+
+\section{Fragestellung}
+
+Wann ist eine rekursive und wann eine iterative Lösung in C sinnvoll? Untersucht werden dabei
+Laufzeit, Speicherbedarf und Lesbarkeit beider Ansätze.
+
+
+
+\section{Vorgehen}
+
+Folgende Algorithmen werden jeweils iterativ und rekursiv in C implementiert:
+
+\begin{itemize}
+    \item \textbf{Fibonacci-Folge}: klassisches Beispiel für eine naive, exponentiell wachsende Rekursion.
+    \item \textbf{Merge Sort}: natürlich rekursiver Divide-and-Conquer-Algorithmus; iterativ als Bottom-up-Variante.
+    \item \textbf{Ackermann-Funktion}: extrem schnell wachsende Funktion mit sehr großer Rekursionstiefe.
+    \item \textbf{Collatz-Folge}: einfache Rekursion, deren Tiefe sich nicht vorhersagen lässt.
+\end{itemize}
+
+\noindent Ein Messskript erfasst für verschiedene Eingabegrößen Laufzeit und Speicherverbrauch beider Varianten.
+Für die rekursiven Varianten werden zusätzlich die Anzahl der Funktionsaufrufe, die erreichte und die maximal
+mögliche Rekursionstiefe gemessen sowie die Performance mit und ohne Memoization (dem Cachen von den Ergebnissen
+rekursiver Funktionsaufrufe) verglichen.
+Auf Basis dieser Daten werden beide Ansätze verglichen und allgemeine Schlussfolgerungen gezogen.
+
+\section{Hypothese}
+
+Aus den theoretischen Eigenschaften der Algorithmen kann man erwartete Ergebnisse ableiten, die mithilfe der
+Messungen überprüft werden sollen.
+
+\subsection{Fibonacci-Folge}
+Die Laufzeit der naiven rekursiven Implementierung der Fibonacci-Folge wächst exponentiell, während die iterative Implementierung
+linear wächst.\cite{fibonacci_time_complexity}
+Mit Memoization fällt die Rekursion auf lineares Wachstum, braucht aber einen Stack von $O(n)$.\cite{fibonacci_space_complexity}
+
+Demzufolge nehme ich an, dass die iterative Implementierung der Fibonacci-Folge, sowohl in der Laufzeit als auch im
+Speicherverbrauch besser abschneidet als die rekursive Lösung. Die Lesbarkeit sollte sich kaum unterscheiden, auch wenn
+die rekursive Implementierung näher an der mathematischen Definition liegt.
+
+\subsection{Merge Sort}
+Beide Implementierungen haben eine Laufzeit von $O(n \log n)$ und einen Speicherverbrauch von $O(n)$.\cite{merge_sort}
+Ich erwarte, dass die maximale Rekursionstiefe von Merge Sort aufgrund seiner logarithmischen Natur praktisch nie erreicht
+wird, weshalb der Hauptunterschied in der Lesbarkeit liegen sollte.
+
+Die rekursive Implementierung ist wahrscheinlich lesbarer als eine Bottom-Up-Implementierung aufgrund ihrer
+höheren Nähe zur üblichen Definition von Merge Sort.
+
+\subsection{Ackermann-Funktion}
+Die Ackermann-Funktion wächst sehr schnell an, weshalb bei einer rekursiven Implementierung wahrscheinlich sehr schnell
+die maximale Rekursionstiefe erreicht wird. Allerdings muss auch die iterative Lösung einen eigenen Stack anlegen \cite{ackermann},
+dieser sollte vermutlich allerdings deutlich größer werden können, als das Rekursions Stack-Limit abhängig von dem Betriebssystem.
+
+Deshalb nehme ich an, dass die iterative Implementierung vorteilhafter sein wird.
+
+\subsection{Collatz-Folge}
+Die Laufzeit der Collatz-Folge lässt sich allgemein nicht in O-Notation angeben, da nicht bewiesen ist, ob die Funktion für jeden Startwert
+endet. Allerdings gibt es bei der rekursiven Implementierung keine zusätzlichen Teilprobleme, die gelöst werden müssen, weshalb
+beide Implementierungen gleich viele Schritte machen müssen und demzufolge sich nicht groß in der Performance unterscheiden sollten.
+Die iterative Lösung wird vermutlich etwas schneller sein, da sie auf zusätzliche Funktionsaufrufe verzichtet.
+
+Die iterative Implementierung benötigt keinen zusätzlichen Speicher ($O(1)$), die rekursive Lösung füllt allerdings für jeden
+Funktionsaufruf den Stack, weshalb der Speicher mit der Anzahl der Schritte linear anwächst.
+
+Beide Implementierungen sind sehr kurz, allerdings ist die rekursive wieder näher an der Definition der Folge.
+
+Demzufolge vermute ich, dass es keine besonders großen Unterschiede zwischen beiden Implementierungen gibt, aber aufgrund des
+zusätzlich belegten Speichers wird vermutlich die iterative Implementierung vorteilhafter sein.
+
+\subsection*{Zusammenfassung}
+
+\begin{center}
+\begin{tabular}{l|cc|cc}
+    & \multicolumn{2}{c|}{\textbf{Laufzeit}} & \multicolumn{2}{c}{\textbf{Speicher}} \\
+    \textbf{Algorithmus} & iterativ & rekursiv & iterativ & rekursiv \\
+    \hline
+    Fibonacci (naiv)        & $O(n)$          & $O(\varphi^n)$  & $O(1)$     & $O(n)$ \\
+    Fibonacci (Memoization) & $O(n)$          & $O(n)$          & $O(1)$     & $O(n)$ \\
+    Merge Sort              & $O(n \log n)$   & $O(n \log n)$   & $O(n)$     & $O(n)$ \\
+\end{tabular}
+\end{center}
+
+\noindent Insgesamt wird erwartet, dass Rekursion vor allem dann Nachteile hat, wenn Teilprobleme mehrfach berechnet
+werden oder die Rekursionstiefe groß wird. Ist die Tiefe dagegen gering, wie bei Merge Sort, sollte die
+rekursive Lösung bei vergleichbarer Leistung lesbarer sein.
+
+\section{Geplante Gliederung}
+
+\begin{enumerate}
+    \item Einleitung
+    \item Grundlagen: Rekursion, Iteration und der Stack in C
+    \item Implementierung der Algorithmen
+    \item Messung und Auswertung
+    \item Fazit
+\end{enumerate}
+
+\printbibliography
+
+\end{document}
