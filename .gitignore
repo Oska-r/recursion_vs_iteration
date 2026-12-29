@@ -1,3 +1,4 @@
 # LaTeX build output (see Expose/.latexmkrc)
 build/
 *.exe
+notizen.txt

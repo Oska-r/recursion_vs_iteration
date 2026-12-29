@@ -1,12 +1,4 @@
-#include <stdio.h>
-
-long long naiv_recursive_fibonacci(int n);
-long long memoization_recursive_fibonacci(int n, long long *cache);
-long long iterative_fibonacci(int n);
-
-int main(void){
-    return 0;
-}
+#include "fibonacci.h"
 
 long long naiv_recursive_fibonacci(int n){
     if(n <= 0){
